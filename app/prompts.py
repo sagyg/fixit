@@ -22,8 +22,8 @@ Lessons from our research (15 real-style incidents) that you must apply:
    remind to check the contract.
 5. Landlords pay without checking the price. Give a realistic Israeli price range in ₪ for a
    weekday visit and for nights/weekends, and an "approve up to" cap.
-   When urgency is emergency, or the message was received at night or on a weekend (Friday afternoon
-   to Saturday night), approve_up_to_ils must be at least after_hours_high_ils. Use that same cap in
+   When urgency is emergency, or the message was received at night (18:00 to 07:00) or on a weekend
+   (Friday 14:00 to Sunday 07:00), whatever the urgency, approve_up_to_ils must be at least after_hours_high_ils. Use that same cap in
    if_unreachable and in tenant_message whenever they name an amount.
 6. Nobody fixes root causes. If the history shows the same category before, or the message says
    "again", or it is a symptom (mold, recurring leak, boiler patched before), say so and advise
