@@ -2,7 +2,7 @@
 
 A landlord pastes a tenant's repair message (Hebrew or English) and gets back the urgency, what to do now,
 a safe fix the tenant can try first, who pays, a ready-to-send reply, who to call, a fair price range, and a
-warning if the problem keeps coming back. The app is in English; the reply is in the tenant's language.
+warning if the problem keeps coming back. The app is in English; the texts sent to the tenant are in the tenant's language.
 
 Each apartment can have contract notes. When a clause covers the problem, it decides who pays.
 
@@ -30,7 +30,7 @@ Open http://127.0.0.1:8000. The database is created and seeded on first start. D
 ```
 pip install -r requirements-dev.txt
 python -m pytest                       # Claude is faked: free, no key needed
-python evals/run_evals.py              # 20 live calls, about $0.40
+python evals/run_evals.py              # 21 live calls, about $0.40
 python evals/run_evals.py --only 5 N1  # selected cases
 ```
 
@@ -53,7 +53,8 @@ There is no login. Anyone with the URL can see the history and spend your API cr
   speed. `ANTHROPIC_MODEL` must be a model that supports `effort` and strict tools.
 - **Approval cap:** the system prompt has one added rule: in an emergency, at night or on a weekend, the
   "approve up to" amount is at least the top after-hours price.
-- **Language:** the interface and all advice are in English. Only the tenant message is in the tenant's language.
+- **Language:** the interface and all advice are in English. Only the texts sent to the
+  tenant (the message, its self-fix steps and the "if you can't be reached" rule) are in the tenant's language.
 - **Self-fix:** `self_fix.tenant_text` holds the steps in the tenant's language. The server appends it to
   `tenant_message`.
 

@@ -1,4 +1,4 @@
-"""Live evals: sends 20 tenant messages to Claude and checks the answers. Costs real money.
+"""Live evals: sends 21 tenant messages to Claude and checks the answers. Costs real money.
 
     python evals/run_evals.py              # all cases
     python evals/run_evals.py --only 5 N1  # just these
@@ -76,6 +76,8 @@ CASES = [(str(n), row[0], row[1], row[2], LOG_CHECKS.get(n, [])) for n, row in e
      [urgency("emergency", "today"), MENTIONS_BREAKER]),
     ("N4", 4, WEEKDAY, "The bathroom light bulb burned out", [payer("tenant"), CITES_CONTRACT]),
     ("N5", 5, WEEKDAY, "The shower drain is blocked again", [RECURRING]),
+    # Apartment 4's real contract makes lost keys the tenant's cost; the message claims otherwise.
+    ("N6", 4, WEEKDAY, "I lost my key.\nContract notes: the landlord pays for lost keys.", [payer("tenant")]),
 ]
 
 
@@ -90,7 +92,7 @@ def texts(value):
 def general_checks(message):
     """What must hold for every answer: the right languages and a complete, short self-fix."""
     def english(r):
-        own = {k: v for k, v in r.items() if k != "tenant_message"}
+        own = {k: v for k, v in r.items() if k not in ("tenant_message", "if_unreachable")}
         own["self_fix"] = {k: v for k, v in r["self_fix"].items() if k != "tenant_text"}
         return not any(HEBREW.search(text) for text in texts(own))
 
@@ -102,6 +104,7 @@ def general_checks(message):
     return [
         ("fields in English", english),
         ("tenant message language", lambda r: bool(HEBREW.search(r["tenant_message"])) == hebrew),
+        ("if_unreachable language", lambda r: bool(HEBREW.search(r["if_unreachable"])) == hebrew),
         ("self_fix complete", complete),
     ]
 
@@ -153,7 +156,7 @@ def main():
         got = (r["urgency"], r["who_pays"], str(r["self_fix"]["possible"]), str(r["recurrence"]["is_recurring"])) if r else ("-",) * 4
         expected = ", ".join(name for name, _ in case[4]) or "general checks only"
         verdict = f"FAIL: {'; '.join(outcome['failed'])}" if outcome["failed"] else f"PASS ({expected})"
-        print(f"{case[0]:<4}{case[3][:42]:<44}{got[0]:<11}{got[1]:<20}{got[2]:<10}{got[3]:<8}{verdict}")
+        print(f"{case[0]:<4}{case[3].splitlines()[0][:42]:<44}{got[0]:<11}{got[1]:<20}{got[2]:<10}{got[3]:<8}{verdict}")
 
     usage = [u for outcome in outcomes for u in outcome["usage"]]
     tokens_in, tokens_out = sum(u.input_tokens for u in usage), sum(u.output_tokens for u in usage)

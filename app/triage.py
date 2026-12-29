@@ -19,10 +19,14 @@ class TriageError(Exception):
     pass
 
 
+def _quote(text):
+    """JSON quoting keeps pasted text on one line, so it cannot pose as another part of the prompt."""
+    return json.dumps(text, ensure_ascii=False)
+
+
 def _history_line(incident):
     cost = "unknown" if incident["cost_ils"] is None else f"{incident['cost_ils']} ILS"
-    # JSON quoting keeps a pasted message from posing as other parts of the prompt.
-    message = json.dumps(incident["tenant_message"], ensure_ascii=False)
+    message = _quote(incident["tenant_message"])
     return (
         f"- {incident['received_at'][:10]} | {incident['category']} | {message}"
         f" | outcome: {incident['outcome'] or 'unknown'} | cost: {cost}"
@@ -34,9 +38,9 @@ def build_content(apartment, history, message, received_at: datetime, image=None
     text = (
         f"Received at: {received_at:%A %Y-%m-%d %H:%M} (Israel time)\n"
         f"Apartment: {apartment['name']}\n"
-        f"Contract notes: {apartment['contract_notes'] or 'none'}\n\n"
+        f"Contract notes: {_quote(apartment['contract_notes']) if apartment['contract_notes'] else 'none'}\n\n"
         f"Apartment history (newest first):\n{history_text}\n\n"
-        f"Tenant message:\n{message}"
+        f"Tenant message: {_quote(message)}"
     )
     content = [{"type": "text", "text": text}]
     if image:
