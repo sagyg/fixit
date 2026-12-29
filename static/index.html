@@ -3,45 +3,77 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fix-It Triage</title>
-  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#FAF7F2">
+  <title>FixIt</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Crect width='36' height='36' rx='9' fill='%230F766E'/%3E%3Cpath stroke='%23fff' d='M6.5 16.5 18 7l11.5 9.5M9.5 14.5V28h17V14.5'/%3E%3Cpath stroke='%230F766E' stroke-width='5.5' d='m8.5 29.5 9.2-9.2M20.3 14.8a3.2 3.2 0 1 0 2.9 2.9'/%3E%3Cpath stroke='%23fff' d='m8.5 29.5 9.2-9.2M20.3 14.8a3.2 3.2 0 1 0 2.9 2.9'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <header>
-    <div>
-      <h1 data-t="title"></h1>
-      <p data-t="subtitle"></p>
+  <header class="site-header">
+    <svg class="logo" viewBox="0 0 36 36" width="36" height="36" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true">
+      <rect width="36" height="36" rx="9" fill="#0F766E"/>
+      <path stroke="#fff" d="M6.5 16.5 18 7l11.5 9.5M9.5 14.5V28h17V14.5"/>
+      <path stroke="#0F766E" stroke-width="5.5" d="m8.5 29.5 9.2-9.2M20.3 14.8a3.2 3.2 0 1 0 2.9 2.9"/>
+      <path stroke="#fff" d="m8.5 29.5 9.2-9.2M20.3 14.8a3.2 3.2 0 1 0 2.9 2.9"/>
+    </svg>
+    <div class="brand">
+      <h1><bdi dir="ltr">FixIt</bdi></h1>
+      <p data-t="tagline"></p>
     </div>
-    <button id="lang" type="button" class="secondary"></button>
+    <button id="lang" type="button" class="lang-pill"></button>
   </header>
 
   <main>
-    <form id="form">
-      <label for="apartment" data-t="apartment"></label>
-      <select id="apartment"></select>
+    <form id="form" class="card" novalidate>
+      <label class="field-label" for="apartment" data-t="apartment"></label>
+      <div class="select-wrap">
+        <span data-icon="home"></span>
+        <select id="apartment"></select>
+        <span data-icon="chevron"></span>
+      </div>
 
-      <label for="message" data-t="message"></label>
-      <textarea id="message" rows="5" maxlength="4000" dir="auto"></textarea>
-      <div id="examples" class="examples"></div>
+      <label class="field-label" for="message" data-t="message"></label>
+      <textarea id="message" rows="5" maxlength="4000" dir="auto" data-placeholder="placeholder"></textarea>
+      <p id="examples-label" class="hint" data-t="examplesLabel"></p>
+      <div id="examples" class="examples" role="group" aria-labelledby="examples-label"></div>
 
-      <label for="image" data-t="image"></label>
-      <input id="image" type="file" accept="image/jpeg,image/png,image/gif,image/webp">
+      <div id="drop" class="drop">
+        <label class="drop-label">
+          <input id="image" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/gif,image/webp">
+          <span data-icon="camera"></span>
+          <img id="thumb" alt="" hidden>
+          <span id="drop-text"></span>
+        </label>
+        <button id="remove-image" type="button" class="quiet" data-t="removeImage" hidden></button>
+      </div>
 
-      <button id="submit" type="submit" class="primary" data-t="analyze"></button>
+      <p id="error" class="error" role="alert" hidden></p>
+      <button id="submit" type="submit" class="primary wide" data-t="submit"></button>
     </form>
 
-    <div id="loading" class="loading" role="status" hidden>
-      <span class="spinner"></span><span data-t="loading"></span>
-    </div>
-    <p id="error" class="error" role="alert" hidden></p>
-    <section id="result" aria-live="polite" hidden></section>
-
-    <section>
-      <h2 data-t="history"></h2>
-      <ul id="history" class="history"></ul>
+    <section id="loading" class="stack" hidden>
+      <p id="loading-text" class="loading-text" role="status"></p>
+      <div class="skeleton skeleton-banner" aria-hidden="true"></div>
+      <div class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div>
     </section>
+
+    <section id="result" class="stack" hidden></section>
+
+    <details class="history">
+      <summary>
+        <span data-icon="history"></span>
+        <span id="history-title"></span>
+        <span data-icon="chevron"></span>
+      </summary>
+      <ol id="history"></ol>
+    </details>
   </main>
+
+  <div id="toast" class="toast" role="status"></div>
   <script src="/static/app.js"></script>
 </body>
 </html>
