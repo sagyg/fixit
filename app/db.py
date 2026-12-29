@@ -39,7 +39,7 @@ def init_db():
     with get_conn() as conn:
         conn.executescript(SCHEMA)
         if conn.execute("SELECT COUNT(*) FROM apartments").fetchone()[0] == 0:
-            conn.executemany("INSERT INTO apartments (id, name) VALUES (?, ?)", APARTMENTS)
+            conn.executemany("INSERT INTO apartments (id, name, contract_notes) VALUES (?, ?, ?)", APARTMENTS)
             conn.executemany(
                 "INSERT INTO incidents (apartment_id, received_at, tenant_message, category, outcome, cost_ils)"
                 " VALUES (?, ?, ?, ?, ?, ?)",

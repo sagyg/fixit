@@ -1,87 +1,38 @@
-const STRINGS = {
-  he: {
-    tagline: "מה עושים עם התקלה\u00a0– תוך 10 שניות",
-    otherLang: "English",
-    apartment: "באיזו דירה?",
-    message: "מה השוכר כתב?",
-    placeholder: "הדביקו כאן את ההודעה מהשוכר…",
-    examplesLabel: "או נסו דוגמה:",
-    image: "הוסיפו תמונה – לא חובה",
-    removeImage: "הסרה",
-    submit: "מה עושים?",
-    loading: ["בודק דחיפות…", "בודק מי משלם…", "מחשב מחיר הוגן…"],
-    history: "היסטוריית הדירה",
-    noHistory: "אין עדיין תקלות בדירה הזו.",
-    doNow: "מה עושים עכשיו",
-    tenantMessage: "הודעה לשוכר",
-    whoPays: "מי משלם",
-    whoToCall: "למי להתקשר",
-    price: "מחיר הוגן",
-    priceWeekday: "ביקור ביום חול",
-    priceAfterHours: "לילה / סוף שבוע, עד",
-    priceApprove: "לאשר עד",
-    recurring: "תקלה חוזרת",
-    unreachable: "אם אתם לא זמינים",
-    copy: "העתקה",
-    copied: "הועתק ✓",
-    copyFailed: "ההעתקה לא הצליחה. סמנו את הטקסט והעתיקו ידנית.",
-    whatsapp: "שליחה בוואטסאפ",
-    newIncident: "תקלה חדשה",
-    range: (low, high) => ["מ-", low, " עד ", high],
-    errEmpty: "צריך להדביק קודם את ההודעה מהשוכר.",
-    errImage: "אפשר לצרף תמונת JPEG, PNG, GIF או WebP עד 3.7MB.",
-    errClaude: "לא הצלחנו לנתח את ההודעה כרגע. נסו שוב בעוד דקה.",
-    errGeneral: "משהו השתבש. בדקו את החיבור ונסו שוב.",
-    examples: ["יורדים מים מהתקרה מהשכן למעלה!!", "התנור לא עובד.", "איבדתי את המפתח."],
-    urgency: { emergency: "חירום", today: "לטפל היום", this_week: "לטפל השבוע", can_wait: "יכול לחכות" },
-    payer: { landlord: "בעל הדירה", tenant: "השוכר", building_committee: "ועד הבית", neighbor: "השכן", unclear: "לא ברור" },
-    category: {
-      water_heater: "דוד מים", plumbing: "אינסטלציה", leak_from_neighbor: "נזילה משכן", drain: "סתימה",
-      electrical: "חשמל", hvac: "מיזוג", appliance: "מכשיר חשמלי", locks: "מנעולים ומפתחות",
-      building: "בניין משותף", mold_moisture: "עובש ורטיבות", other: "אחר",
-    },
-  },
-  en: {
-    tagline: "What to do about a repair\u00a0– in 10 seconds",
-    otherLang: "עברית",
-    apartment: "Which apartment?",
-    message: "What did the tenant write?",
-    placeholder: "Paste your tenant's message here…",
-    examplesLabel: "Or try an example:",
-    image: "Add a photo – optional",
-    removeImage: "Remove",
-    submit: "What should I do?",
-    loading: ["Checking urgency…", "Checking who pays…", "Working out a fair price…"],
-    history: "Apartment history",
-    noHistory: "No incidents in this apartment yet.",
-    doNow: "Do this now",
-    tenantMessage: "Message to tenant",
-    whoPays: "Who pays",
-    whoToCall: "Who to call",
-    price: "Fair price",
-    priceWeekday: "Weekday visit",
-    priceAfterHours: "Night / weekend, up to",
-    priceApprove: "Approve up to",
-    recurring: "Recurring problem",
-    unreachable: "If you can't be reached",
-    copy: "Copy",
-    copied: "Copied ✓",
-    copyFailed: "Copying failed. Select the text and copy it manually.",
-    whatsapp: "Send on WhatsApp",
-    newIncident: "New incident",
-    range: (low, high) => [low, " to ", high],
-    errEmpty: "Paste the tenant's message first.",
-    errImage: "Attach a JPEG, PNG, GIF or WebP image up to 3.7 MB.",
-    errClaude: "We couldn't analyze the message right now. Please try again in a minute.",
-    errGeneral: "Something went wrong. Check your connection and try again.",
-    examples: ["Water is coming through the ceiling from the neighbor upstairs!!", "The oven doesn't work.", "I lost my key."],
-    urgency: { emergency: "Emergency", today: "Handle today", this_week: "Handle this week", can_wait: "Can wait" },
-    payer: { landlord: "Landlord", tenant: "Tenant", building_committee: "Building committee", neighbor: "Neighbor", unclear: "Unclear" },
-    category: {
-      water_heater: "Water heater", plumbing: "Plumbing", leak_from_neighbor: "Leak from neighbor", drain: "Drain",
-      electrical: "Electrical", hvac: "Air conditioning", appliance: "Appliance", locks: "Locks and keys",
-      building: "Shared building", mold_moisture: "Mold and moisture", other: "Other",
-    },
+const TEXT = {
+  image: "Add a photo – optional",
+  loading: ["Checking urgency…", "Checking who pays…", "Working out a fair price…"],
+  history: "Apartment history",
+  noHistory: "No incidents in this apartment yet.",
+  doNow: "Do this now",
+  selfFix: "Try this first",
+  tenantMessage: "Message to tenant",
+  whoPays: "Who pays",
+  whoToCall: "Who to call",
+  price: "Fair price",
+  priceWeekday: "Weekday visit",
+  priceAfterHours: "Night / weekend, up to",
+  priceApprove: "Approve up to",
+  recurring: "Recurring problem",
+  unreachable: "If you can't be reached",
+  copy: "Copy",
+  copied: "Copied ✓",
+  saved: "Contract notes saved ✓",
+  saveFailed: "Couldn't save the contract notes. Try again.",
+  copyFailed: "Copying failed. Select the text and copy it manually.",
+  whatsapp: "Send on WhatsApp",
+  newIncident: "New incident",
+  range: (low, high) => [low, " to ", high],
+  errEmpty: "Paste the tenant's message first.",
+  errImage: "Attach a JPEG, PNG, GIF or WebP image up to 3.7 MB.",
+  errClaude: "We couldn't analyze the message right now. Please try again in a minute.",
+  errGeneral: "Something went wrong. Check your connection and try again.",
+  examples: ["Water is coming through the ceiling from the neighbor upstairs!!", "The oven doesn't work.", "I lost my key."],
+  urgency: { emergency: "Emergency", today: "Handle today", this_week: "Handle this week", can_wait: "Can wait" },
+  payer: { landlord: "Landlord", tenant: "Tenant", building_committee: "Building committee", neighbor: "Neighbor", unclear: "Unclear" },
+  category: {
+    water_heater: "Water heater", plumbing: "Plumbing", leak_from_neighbor: "Leak from neighbor", drain: "Drain",
+    electrical: "Electrical", hvac: "Air conditioning", appliance: "Appliance", locks: "Locks and keys",
+    building: "Shared building", mold_moisture: "Mold and moisture", other: "Other",
   },
 };
 
@@ -111,6 +62,7 @@ const ICONS = {
   drop: "M12 3c4 4.5 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 2-6.5 6-11z",
   bolt: "M13 2 4 14h7l-1 8 9-12h-7z",
   snow: "M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17",
+  bulb: "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z",
   key: "M7.5 11a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM11 12.5 20.5 3M16 7.5l3 3",
   building: "M5 21V3h14v18M3 21h18M9 7h.1M15 7h.1M9 11h.1M15 11h.1M10 21v-5h4v5",
 };
@@ -121,7 +73,6 @@ const TRADE_ICONS = {
 };
 
 const $ = (id) => document.getElementById(id);
-let lang = "he";
 let apartments = [];
 let incidents = [];
 let lastResult = null;
@@ -130,7 +81,7 @@ let loadingStep = 0;
 let loadingTimer = null;
 let thumbUrl = null;
 let toastTimer = null;
-const t = (key) => STRINGS[lang][key];
+const t = (key) => TEXT[key];
 
 // Builds an element; text always goes through textContent, never HTML.
 function el(tag, props = {}, ...children) {
@@ -156,24 +107,6 @@ const shekels = (n) => `₪${n.toLocaleString("en-US")}`;
 const ltr = (text) => el("bdi", { dir: "ltr", textContent: text });
 
 // ---------- rendering ----------
-
-function render() {
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
-  document.title = `FixIt – ${t("tagline")}`;
-  document.querySelectorAll("[data-t]").forEach((node) => { node.textContent = t(node.dataset.t); });
-  document.querySelectorAll("[data-placeholder]").forEach((node) => { node.placeholder = t(node.dataset.placeholder); });
-  $("lang").lang = lang === "he" ? "en" : "he";
-  $("lang").textContent = t("otherLang");
-  $("examples").replaceChildren(...t("examples").map((text) =>
-    el("button", { type: "button", textContent: text, onclick: () => { $("message").value = text; } })));
-  renderApartments();
-  renderImage();
-  renderLoading();
-  renderHistory();
-  renderResult();
-  renderError();
-}
 
 function renderApartments() {
   const selected = $("apartment").value;
@@ -204,7 +137,7 @@ function renderHistory() {
   const rows = incidents.map((i) => el("li", {},
     el("div", { className: "history-meta" },
       ltr(i.received_at.slice(0, 10).split("-").reverse().join("/")),
-      el("span", { textContent: STRINGS[lang].category[i.category] || i.category || "" }),
+      el("span", { textContent: TEXT.category[i.category] || i.category || "" }),
       ...(i.cost_ils === null ? [] : [ltr(shekels(i.cost_ils))])),
     el("p", { dir: "auto", textContent: i.tenant_message })));
   $("history").replaceChildren(...(rows.length ? rows : [el("li", { className: "empty", textContent: t("noHistory") })]));
@@ -279,6 +212,18 @@ function priceCard(price) {
     para(price.note, "note"));
 }
 
+// Native numbering; each step picks its own direction, in case the text is Hebrew.
+function stepList(steps) {
+  return el("ol", { className: "steps" },
+    ...steps.map((step) => el("li", {}, el("span", { dir: "auto", textContent: step }))));
+}
+
+function selfFixCard({ steps, stop_if: stopIf }) {
+  const text = [...steps.map((step, index) => `${index + 1}. ${step}`), stopIf].join("\n");
+  return card("bulb", t("selfFix"), stepList(steps), para(stopIf, "stop-if"),
+    el("div", { className: "actions" }, copyButton(text)));
+}
+
 function renderResult() {
   const r = lastResult;
   $("result").hidden = !r;
@@ -286,15 +231,15 @@ function renderResult() {
 
   const cards = [
     el("article", { className: `banner ${r.urgency}` }, icon(URGENCY_ICONS[r.urgency], 52),
-      el("div", {}, el("h2", { textContent: STRINGS[lang].urgency[r.urgency] }), para(r.urgency_reason))),
-    card("steps", t("doNow"), el("ol", { className: "steps", dir: r.language === "he" ? "rtl" : "ltr" },
-      ...r.do_now.map((step) => el("li", {}, el("span", { textContent: step }))))),
+      el("div", {}, el("h2", { textContent: TEXT.urgency[r.urgency] }), para(r.urgency_reason))),
+    card("steps", t("doNow"), stepList(r.do_now)),
+    ...(r.self_fix.possible ? [selfFixCard(r.self_fix)] : []),
     card("chat", t("tenantMessage"), para(r.tenant_message, "bubble"),
       el("div", { className: "actions" }, copyButton(r.tenant_message), whatsappLink(r.tenant_message))),
     card("wallet", t("whoPays"),
-      el("p", { className: `chip ${r.who_pays}`, textContent: STRINGS[lang].payer[r.who_pays] }), para(r.who_pays_reason)),
+      el("p", { className: `chip ${r.who_pays}`, textContent: TEXT.payer[r.who_pays] }), para(r.who_pays_reason)),
     card("phone", t("whoToCall"),
-      el("p", { className: "trade" }, icon(TRADE_ICONS[r.category] || "wrench"), el("bdi", { textContent: r.professional.trade })),
+      el("p", { className: "trade" }, icon(TRADE_ICONS[r.category] || "wrench"), el("span", { dir: "auto", textContent: r.professional.trade })),
       para(r.professional.brief)),
     priceCard(r.price),
   ];
@@ -329,6 +274,33 @@ async function loadHistory() {
   if ($("apartment").value !== id) return; // the user already switched apartment
   incidents = rows;
   renderHistory();
+}
+
+const contractNotes = () => apartments.find((a) => a.id === Number($("apartment").value))?.contract_notes || "";
+
+function toggleContract(open) {
+  $("contract-editor").hidden = !open;
+  $("contract-toggle").setAttribute("aria-expanded", String(open));
+  $("contract").value = contractNotes();
+}
+
+async function saveContract() {
+  const id = $("apartment").value;
+  $("contract-save").disabled = true;
+  try {
+    const saved = await getJson(`/api/apartments/${id}/contract`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contract_notes: $("contract").value }),
+    });
+    apartments.find((a) => a.id === saved.id).contract_notes = saved.contract_notes;
+    if ($("apartment").value === id) toggleContract(false);
+    toast(t("saved"));
+  } catch {
+    toast(t("saveFailed"));
+  } finally {
+    $("contract-save").disabled = false;
+  }
 }
 
 function showError(key) {
@@ -414,9 +386,6 @@ async function analyze(event) {
     lastResult = data.result;
     setBusy(false);
     renderResult();
-    // Fade in only new results, not a language switch.
-    $("result").classList.add("fresh");
-    setTimeout(() => $("result").classList.remove("fresh"), 500);
     $("result").scrollIntoView({ behavior: scrollBehavior() });
   } catch (error) {
     showError(error.status === 502 ? "errClaude" : "errGeneral");
@@ -448,13 +417,18 @@ $("drop").addEventListener("drop", (event) => {
   imageChanged();
 });
 $("form").addEventListener("submit", analyze);
-$("lang").addEventListener("click", () => { lang = lang === "he" ? "en" : "he"; render(); });
+$("contract-toggle").addEventListener("click", () => toggleContract($("contract-editor").hidden));
+$("contract-save").addEventListener("click", saveContract);
 $("apartment").addEventListener("change", () => {
   lastResult = null;
   renderResult();
+  toggleContract(false);
   loadHistory().catch(() => showError("errGeneral"));
 });
 
 document.querySelectorAll("[data-icon]").forEach((node) => node.append(icon(node.dataset.icon)));
-render();
+$("examples").replaceChildren(...t("examples").map((text) =>
+  el("button", { type: "button", textContent: text, onclick: () => { $("message").value = text; } })));
+renderImage();
+renderHistory();
 refresh();

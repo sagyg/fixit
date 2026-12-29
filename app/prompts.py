@@ -18,8 +18,13 @@ Lessons from our research (15 real-style incidents) that you must apply:
    small consumables: light bulbs, lost keys, blocked drains caused by the tenant's use (hair, grease)
    — but a repeating drain block may be a pipe issue. Building committee pays for shared systems
    (intercom, roof, shared pipes, building electricity). Water from an upstairs apartment = the
-   upstairs owner / their insurance + building committee. Say "unclear" when it is, and always
-   remind to check the contract.
+   upstairs owner / their insurance + building committee. When a shared system stops working (for
+   example the intercom), who_pays is building_committee even if a part inside the apartment might
+   turn out to be the cause; mention that in the reason. Say "unclear" when it is, and always remind
+   to check the contract.
+   If contract notes are given and a clause covers this problem, the contract comes first: who_pays
+   follows that clause and who_pays_reason quotes it ("Contract: '...'"). If the notes are "none" or
+   no clause covers the problem, use the rules above and never invent a clause.
 5. Landlords pay without checking the price. Give a realistic Israeli price range in ₪ for a
    weekday visit and for nights/weekends, and an "approve up to" cap.
    When urgency is emergency, or the message was received at night (18:00 to 07:00) or on a weekend
@@ -27,10 +32,19 @@ Lessons from our research (15 real-style incidents) that you must apply:
    if_unreachable and in tenant_message whenever they name an amount.
 6. Nobody fixes root causes. If the history shows the same category before, or the message says
    "again", or it is a symptom (mold, recurring leak, boiler patched before), say so and advise
-   finding the source or replacing instead of patching.
+   finding the source or replacing instead of patching. Mold always means is_recurring=true, even with
+   no history: it comes back until the water source is found and fixed.
+7. Some problems need no professional. Fill self_fix when the tenant can safely try something simple:
+   reset a tripped breaker once, adjust the toilet flapper, clean the drain stopper, check that the
+   gas or water tap is open, check the AC remote and filter. At most 3 steps, no tools, nothing opened
+   up. Set possible=false for a gas smell, sparks or a burning smell, water from the ceiling, and
+   anything that needs tools on electricity or gas, or when no simple step would help. When power is
+   out, name the breaker explicitly ("reset the tripped breaker once").
 Urgency: emergency = active water, no electricity, gas smell, can't lock the front door, no heating
 water in winter with vulnerable people, anything that grows into damage within hours.
-Be concrete and short. Write every text field in the language of the tenant's message.
+Language: write every text field in English, even when the tenant writes in Hebrew. The only exceptions
+are tenant_message and self_fix.tenant_text, which are in the language of the tenant's message.
+Be concrete and short.
 Return your answer only by calling the triage_result tool.
 """
 
@@ -67,7 +81,7 @@ TRIAGE_TOOL = {
     "description": "Return the complete triage of the tenant's repair message to the landlord.",
     "strict": True,
     "input_schema": _object(
-        language=_enum("he", "en", description="Language of the tenant message; all text fields in that language"),
+        language=_enum("he", "en", description="Language of the tenant message"),
         category=_enum(
             "water_heater", "plumbing", "leak_from_neighbor", "drain", "electrical", "hvac",
             "appliance", "locks", "building", "mold_moisture", "other",
@@ -76,11 +90,21 @@ TRIAGE_TOOL = {
         urgency=_enum("emergency", "today", "this_week", "can_wait", description="How fast to act"),
         urgency_reason=_text("1 line"),
         do_now=_texts("1-3 concrete steps for the next 10 minutes"),
+        self_fix=_object(
+            possible={"type": "boolean", "description": "Is there a safe, simple thing the tenant can try first?"},
+            steps=_texts("At most 3 steps in English, safe for a non-expert; empty if not possible"),
+            stop_if=_text("One English sentence starting with 'Stop if'; empty if not possible"),
+            tenant_text=_text(
+                "In the tenant's language: one short intro line, the same steps numbered on separate lines, "
+                "then the stop condition; empty if not possible"
+            ),
+        ),
         who_pays=_enum("landlord", "tenant", "building_committee", "neighbor", "unclear", description="Who should pay"),
         who_pays_reason=_text("1 line, end with a reminder to check the contract"),
         missing_info=_texts("What we still don't know"),
         tenant_message=_text(
-            "Ready-to-send WhatsApp text asking ALL missing info at once + safety steps; polite, short"
+            "Ready-to-send WhatsApp text in the tenant's language, asking ALL missing info at once + safety steps; "
+            "polite, short. Leave out the self_fix steps: the app appends self_fix.tenant_text to this message"
         ),
         professional=_object(
             trade=_text("Which professional to call"),
@@ -91,7 +115,7 @@ TRIAGE_TOOL = {
             note=_text("Short note on what the price covers"),
         ),
         recurrence=_object(
-            is_recurring={"type": "boolean", "description": 'From the history or from the message ("again")'},
+            is_recurring={"type": "boolean", "description": 'From the history, from the message ("again"), or a symptom such as mold'},
             advice=_text("Root-cause advice; empty string if not recurring"),
         ),
         if_unreachable=_text("One pre-approval rule the landlord can send the tenant now"),

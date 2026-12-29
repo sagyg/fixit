@@ -19,6 +19,7 @@ load_dotenv()
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 IMAGE_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
+MAX_CONTRACT_CHARS = 4000
 MAX_MESSAGE_CHARS = 4000  # also the textarea maxlength; keeps the cost of each call bounded
 MAX_IMAGE_BASE64 = 5 * 1024 * 1024  # about 3.7 MB of image
 
@@ -41,6 +42,10 @@ class TriageRequest(BaseModel):
     received_at: datetime
     image_base64: str | None = None
     image_media_type: str | None = None
+
+
+class ContractUpdate(BaseModel):
+    contract_notes: str
 
 
 def parse_image(req: TriageRequest):
@@ -81,7 +86,7 @@ def index():
 def list_apartments():
     with get_conn() as conn:
         rows = conn.execute(
-            "SELECT a.id, a.name, COUNT(i.id) AS incident_count FROM apartments a"
+            "SELECT a.id, a.name, a.contract_notes, COUNT(i.id) AS incident_count FROM apartments a"
             " LEFT JOIN incidents i ON i.apartment_id = a.id GROUP BY a.id ORDER BY a.id"
         )
         return [dict(row) for row in rows]
@@ -92,6 +97,17 @@ def list_incidents(apartment_id: int):
     with get_conn() as conn:
         load_apartment(conn, apartment_id)
         return load_incidents(conn, apartment_id, 20)
+
+
+@app.put("/api/apartments/{apartment_id}/contract")
+def update_contract(apartment_id: int, update: ContractUpdate):
+    notes = update.contract_notes.strip()
+    if len(notes) > MAX_CONTRACT_CHARS:
+        raise HTTPException(400, f"The contract notes are too long (max {MAX_CONTRACT_CHARS} characters).")
+    with get_conn() as conn:
+        load_apartment(conn, apartment_id)
+        conn.execute("UPDATE apartments SET contract_notes = ? WHERE id = ?", (notes, apartment_id))
+    return {"id": apartment_id, "contract_notes": notes}
 
 
 @app.post("/api/triage")

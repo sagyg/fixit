@@ -1,7 +1,10 @@
 # Fix-It Triage
 
 A landlord pastes a tenant's repair message (Hebrew or English) and gets back the urgency, what to do now,
-who pays, a ready-to-send reply, who to call, a fair price range, and a warning if the problem keeps coming back.
+a safe fix the tenant can try first, who pays, a ready-to-send reply, who to call, a fair price range, and a
+warning if the problem keeps coming back. The app is in English; the reply is in the tenant's language.
+
+Each apartment can have contract notes. When a clause covers the problem, it decides who pays.
 
 ## Run locally
 
@@ -22,6 +25,18 @@ uvicorn app.main:app --reload
 
 Open http://127.0.0.1:8000. The database is created and seeded on first start. Delete `fixit.db` to reset it.
 
+## Tests
+
+```
+pip install -r requirements-dev.txt
+python -m pytest                       # Claude is faked: free, no key needed
+python evals/run_evals.py              # 20 live calls, about $0.40
+python evals/run_evals.py --only 5 N1  # selected cases
+```
+
+The evals replay each logged incident with only the history that existed before it. Case 10 also gets the two
+earlier boiler patches that its logged outcome mentions.
+
 ## Deploy to Render
 
 Push the repo, create a Blueprint from `render.yaml`, and enter `ANTHROPIC_API_KEY` when asked.
@@ -38,11 +53,14 @@ There is no login. Anyone with the URL can see the history and spend your API cr
   speed. `ANTHROPIC_MODEL` must be a model that supports `effort` and strict tools.
 - **Approval cap:** the system prompt has one added rule: in an emergency, at night or on a weekend, the
   "approve up to" amount is at least the top after-hours price.
+- **Language:** the interface and all advice are in English. Only the tenant message is in the tenant's language.
+- **Self-fix:** `self_fix.tenant_text` holds the steps in the tenant's language. The server appends it to
+  `tenant_message`.
 
 ## Assumptions
 
 - The research incidents had no dates, so the seed dates are invented. They match the 23:10 and Saturday incidents.
-- Example messages are in Hebrew when the interface is in Hebrew, and use the spec's exact text in English.
+- Seeded contract notes are only added to a new database. For an older `fixit.db`, delete it or add them in the app.
 - Images can be up to 3.7 MB, which is 5 MB once base64-encoded.
 - New incidents have no cost or outcome, because the spec has no screen for entering them.
 - The browser's clock is taken as Israel time.

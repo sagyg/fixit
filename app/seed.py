@@ -1,10 +1,13 @@
+CONTRACT_NOTES = "Light bulbs, lost keys and blocked drains caused by use are the tenant's responsibility."
+
+# (id, name, contract_notes)
 APARTMENTS = [
-    (1, "New apartment (no history)"),
-    (2, "L1 – Apt A"),
-    (3, "L2 – Apt"),
-    (4, "L3 – Apt A"),
-    (5, "L4 – Apt"),
-    (6, "L5 – Apt A"),
+    (1, "New apartment (no history)", ""),
+    (2, "L1 – Apt A", ""),
+    (3, "L2 – Apt", CONTRACT_NOTES),
+    (4, "L3 – Apt A", CONTRACT_NOTES),
+    (5, "L4 – Apt", ""),
+    (6, "L5 – Apt A", ""),
 ]
 
 # (apartment_id, received_at, tenant_message, category, outcome, cost_ils)

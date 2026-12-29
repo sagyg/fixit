@@ -45,8 +45,19 @@ def build_content(apartment, history, message, received_at: datetime, image=None
     return content
 
 
-def run_triage(apartment, history, message, received_at, image=None) -> dict:
-    """Ask Claude for a triage. Tries twice at most, within TIMEOUT_SECONDS overall."""
+def _append_self_fix(result):
+    """The self-fix steps go out with the message the landlord sends to the tenant."""
+    self_fix = result["self_fix"]
+    if self_fix["possible"] and self_fix["tenant_text"].strip():
+        result["tenant_message"] = f"{result['tenant_message'].rstrip()}\n\n{self_fix['tenant_text'].strip()}"
+    return result
+
+
+def run_triage(apartment, history, message, received_at, image=None, on_usage=None) -> dict:
+    """Ask Claude for a triage. Tries twice at most, within TIMEOUT_SECONDS overall.
+
+    on_usage, if given, receives the token usage of every response (the evals use it to estimate cost).
+    """
     deadline = time.monotonic() + TIMEOUT_SECONDS
     client = anthropic.Anthropic(max_retries=0)
     content = build_content(apartment, history, message, received_at, image)
@@ -74,11 +85,13 @@ def run_triage(apartment, history, message, received_at, image=None) -> dict:
             time.sleep(1)
             continue
 
+        if on_usage:
+            on_usage(response.usage)
         # The input is only complete and schema-valid when the model stopped to use the tool.
         if response.stop_reason == "tool_use":
             for block in response.content:
                 if block.type == "tool_use" and block.name == TRIAGE_TOOL["name"]:
-                    return block.input
+                    return _append_self_fix(block.input)
         error = TriageError(f"no triage result, stop_reason={response.stop_reason}")
         log.warning("Claude call failed: %s", error)
 
