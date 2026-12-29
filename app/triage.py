@@ -1,3 +1,4 @@
+import json
 import logging
 import os
 import time
@@ -20,8 +21,10 @@ class TriageError(Exception):
 
 def _history_line(incident):
     cost = "unknown" if incident["cost_ils"] is None else f"{incident['cost_ils']} ILS"
+    # JSON quoting keeps a pasted message from posing as other parts of the prompt.
+    message = json.dumps(incident["tenant_message"], ensure_ascii=False)
     return (
-        f"- {incident['received_at'][:10]} | {incident['category']} | \"{incident['tenant_message']}\""
+        f"- {incident['received_at'][:10]} | {incident['category']} | {message}"
         f" | outcome: {incident['outcome'] or 'unknown'} | cost: {cost}"
     )
 

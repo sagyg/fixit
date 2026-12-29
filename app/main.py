@@ -19,6 +19,7 @@ load_dotenv()
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 IMAGE_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
+MAX_MESSAGE_CHARS = 4000  # also the textarea maxlength; keeps the cost of each call bounded
 MAX_IMAGE_BASE64 = 5 * 1024 * 1024  # about 3.7 MB of image
 
 log = logging.getLogger("uvicorn.error")
@@ -98,6 +99,8 @@ def triage(req: TriageRequest):
     message = req.message.strip()
     if not message:
         raise HTTPException(400, "Please paste the tenant's message first.")
+    if len(message) > MAX_MESSAGE_CHARS:
+        raise HTTPException(400, f"The message is too long (max {MAX_MESSAGE_CHARS} characters).")
     image = parse_image(req)
     # The browser sends Israel wall-clock time; drop any offset so rows sort consistently.
     received_at = req.received_at.replace(tzinfo=None, microsecond=0)
