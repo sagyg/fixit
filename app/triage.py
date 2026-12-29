@@ -1,0 +1,82 @@
+import logging
+import os
+import time
+from datetime import datetime
+
+import anthropic
+
+from .prompts import SYSTEM_PROMPT, TRIAGE_TOOL
+
+DEFAULT_MODEL = "claude-sonnet-5-6"
+TIMEOUT_SECONDS = 60
+MIN_RETRY_SECONDS = 10  # not worth a second attempt with less time than this
+
+log = logging.getLogger("uvicorn.error")
+
+
+class TriageError(Exception):
+    pass
+
+
+def _history_line(incident):
+    cost = "unknown" if incident["cost_ils"] is None else f"{incident['cost_ils']} ILS"
+    return (
+        f"- {incident['received_at'][:10]} | {incident['category']} | \"{incident['tenant_message']}\""
+        f" | outcome: {incident['outcome'] or 'unknown'} | cost: {cost}"
+    )
+
+
+def build_content(apartment, history, message, received_at: datetime, image=None):
+    history_text = "\n".join(_history_line(i) for i in history) or "No previous incidents."
+    text = (
+        f"Received at: {received_at:%A %Y-%m-%d %H:%M} (Israel time)\n"
+        f"Apartment: {apartment['name']}\n"
+        f"Contract notes: {apartment['contract_notes'] or 'none'}\n\n"
+        f"Apartment history (newest first):\n{history_text}\n\n"
+        f"Tenant message:\n{message}"
+    )
+    content = [{"type": "text", "text": text}]
+    if image:
+        source = {"type": "base64", "media_type": image["media_type"], "data": image["data"]}
+        content.insert(0, {"type": "image", "source": source})
+    return content
+
+
+def run_triage(apartment, history, message, received_at, image=None) -> dict:
+    """Ask Claude for a triage. Tries twice at most, within TIMEOUT_SECONDS overall."""
+    deadline = time.monotonic() + TIMEOUT_SECONDS
+    client = anthropic.Anthropic(max_retries=0)
+    content = build_content(apartment, history, message, received_at, image)
+    error = None
+
+    for _ in range(2):
+        remaining = deadline - time.monotonic()
+        if error and remaining < MIN_RETRY_SECONDS:
+            break
+        try:
+            response = client.with_options(timeout=remaining).messages.create(
+                model=os.getenv("ANTHROPIC_MODEL") or DEFAULT_MODEL,
+                # Thinking counts toward max_tokens, so leave room beyond the answer itself.
+                max_tokens=8000,
+                output_config={"effort": "low"},
+                system=SYSTEM_PROMPT,
+                tools=[TRIAGE_TOOL],
+                # Current Claude models reject a forced tool call; the system prompt asks for it.
+                tool_choice={"type": "auto", "disable_parallel_tool_use": True},
+                messages=[{"role": "user", "content": content}],
+            )
+        except (anthropic.RateLimitError, anthropic.InternalServerError, anthropic.APIConnectionError) as exc:
+            error = exc
+            log.warning("Claude call failed: %r", exc)
+            time.sleep(1)
+            continue
+
+        # The input is only complete and schema-valid when the model stopped to use the tool.
+        if response.stop_reason == "tool_use":
+            for block in response.content:
+                if block.type == "tool_use" and block.name == TRIAGE_TOOL["name"]:
+                    return block.input
+        error = TriageError(f"no triage result, stop_reason={response.stop_reason}")
+        log.warning("Claude call failed: %s", error)
+
+    raise error

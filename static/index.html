@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fix-It Triage</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1 data-t="title"></h1>
+      <p data-t="subtitle"></p>
+    </div>
+    <button id="lang" type="button" class="secondary"></button>
+  </header>
+
+  <main>
+    <form id="form">
+      <label for="apartment" data-t="apartment"></label>
+      <select id="apartment"></select>
+
+      <label for="message" data-t="message"></label>
+      <textarea id="message" rows="5" dir="auto"></textarea>
+      <div id="examples" class="examples"></div>
+
+      <label for="image" data-t="image"></label>
+      <input id="image" type="file" accept="image/jpeg,image/png,image/gif,image/webp">
+
+      <button id="submit" type="submit" class="primary" data-t="analyze"></button>
+    </form>
+
+    <div id="loading" class="loading" role="status" hidden>
+      <span class="spinner"></span><span data-t="loading"></span>
+    </div>
+    <p id="error" class="error" role="alert" hidden></p>
+    <section id="result" aria-live="polite" hidden></section>
+
+    <section>
+      <h2 data-t="history"></h2>
+      <ul id="history" class="history"></ul>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
